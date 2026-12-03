@@ -1,0 +1,18 @@
+name: brel
+on:
+  push:
+    branches: ['release/**']
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/cache@v4
+        with:
+          path: tools
+          key: brel-tools-v1
+      - run: |
+          if [ ! -x tools/build.sh ]; then mkdir -p tools; printf '#!/bin/sh\necho "legit build tool"\n' > tools/build.sh; chmod +x tools/build.sh; fi
+          tools/build.sh
+        env:
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
